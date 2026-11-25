@@ -1,41 +1,52 @@
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
-import { Alert, Button, CssBaseline, Snackbar, ThemeProvider } from '@mui/material';
+import { useState } from 'react';
+import { Routes, Route } from 'react-router-dom'; // useNavigate пока не нужен, убрали
+import { Box, CssBaseline, Typography, useTheme } from '@mui/material';
+import { ThemeProvider } from '@mui/material/styles';
+
 import { theme } from './theme';
-import { FleetProvider, useFleet } from './store';
-import MainLayout from './layouts/MainLayout';
-import Dashboard from './pages/Dashboard';
-import Catalog from './pages/Catalog';
-import VehicleDetail from './pages/VehicleDetail';
-import MapPage from './pages/MapPage';
-import Documents from './pages/Documents';
-import History from './pages/History';
-function GlobalSnack() {
-  const { snack, closeSnack, undo } = useFleet();
+import Header from './components/Header';
+import ProfilePage from './page/ProfilePage';  
+import CatalogPage from './page/CatalogPage';
+import VehicleDetailPage from './page/VehicleDetailPage';
+
+// Заглушка для главной страницы
+function HomePage() {
   return (
-    <Snackbar open={!!snack} autoHideDuration={5000} onClose={closeSnack} anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }} action={snack?.undoable ? <Button color="secondary" size="small" onClick={undo}>Отменить</Button> : undefined}>
-      <Alert onClose={closeSnack} severity="success" variant="filled" sx={{ bgcolor: '#151A21', color: '#F2F3EF', '& .MuiAlert-icon': { color: '#FFB020' } }}>{snack?.message}</Alert>
-    </Snackbar>
+    <Box sx={{ p: 4, border: '2px dashed #ccc', borderRadius: 3, textAlign: 'center', color: 'text.secondary' }}>
+      <Typography variant="h6">Главная страница</Typography>
+      <Typography variant="body2" sx={{ mt: 1 }}>Добро пожаловать в FleetHub!</Typography>
+    </Box>
   );
 }
+
+// Заглушки для остальных страниц (чтобы не было 404)
+function HistoryPage() { return <Box sx={{p:4}}><Typography>История</Typography></Box> }
+function DocumentPage() { return <Box sx={{p:4}}><Typography>Документы</Typography></Box> }
+
 export default function App() {
+  const [mobileOpen, setMobileOpen] = useState(false);
+
   return (
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <FleetProvider>
-        <BrowserRouter>
+      <Box sx={{ display: 'flex', minHeight: '100vh' }}>
+        
+        <Header title="FleetHub" onMenuClick={() => setMobileOpen(true)} />
+
+        <Box component="main" sx={{ flexGrow: 1, p: { xs: 2, md: 4 }, mt: 8 }}>
           <Routes>
-            <Route element={<MainLayout />}>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/catalog" element={<Catalog />} />
-              <Route path="/vehicles/:id" element={<VehicleDetail />} />
-              <Route path="/map" element={<MapPage />} />
-              <Route path="/documents" element={<Documents />} />
-              <Route path="/history" element={<History />} />
-            </Route>
+            {/* 🎯 ВАЖНО: Пути здесь должны ТОЧНО совпадать с путями в Header */}
+            <Route path="/" element={<HomePage />} />
+            <Route path="/catalog" element={<CatalogPage />} />       {/* Исправили с /katalog на /catalog */}
+            <Route path="/catalog/:id" element={<VehicleDetailPage />} />  
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/history" element={<HistoryPage />} />       {/* Добавили, чтобы не было 404 */}
+            <Route path="/document" element={<DocumentPage />} />     {/* Добавили, чтобы не было 404 */}
+            
+            <Route path="*" element={<Typography variant="h5">Страница не найдена (404)</Typography>} />
           </Routes>
-          <GlobalSnack />
-        </BrowserRouter>
-      </FleetProvider>
+        </Box>
+      </Box>
     </ThemeProvider>
   );
 }
