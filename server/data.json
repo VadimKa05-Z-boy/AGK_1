@@ -1,0 +1,254 @@
+{
+  "users": [
+    {
+      "id": 1,
+      "name": "admin",
+      "role": "ADMIN",
+      "status": "ACTIVE",
+      "createdAt": "2026-11-26T08:58:48.601382392Z",
+      "lastSeen": "2026-11-26T09:01:49.246523115Z"
+    },
+    {
+      "id": 2,
+      "name": "Ваня",
+      "role": "WORKER",
+      "status": "PENDING",
+      "createdAt": "2026-11-26T08:58:48.601382392Z",
+      "lastSeen": null
+    }
+  ],
+  "vehicles": [
+    {
+      "id": "vin-AAAAA11A1AA111111",
+      "vin": "AAAAA11A1AA111111",
+      "model": "Omoda C5",
+      "option": "1.5 L turbo AAAA4A11A 111AAA  FWD",
+      "equipment": "Ultimate",
+      "statusSap": "DRV",
+      "status": "НЗП",
+      "location": "Республика Беларусь/ испытания",
+      "mileage": 10,
+      "scheduleNumber": "",
+      "archive": false,
+      "color": "#ffffff",
+      "colorName": "белый",
+      "zoneId": "z-bel",
+      "spot": "",
+      "photos": [],
+      "entries": [
+        {
+          "id": "vin-AAAAA11A1AA111111-c42084e5acd9",
+          "kind": "comment",
+          "source": "excel",
+          "text": "Имеет повреждения на крышке багажника(не критично).\nБланк проверки пройден.\nНа испытания в Беларусь",
+          "author": "Импорт Excel",
+          "createdAt": "2026-11-26T08:59:32.746517428Z",
+          "attachments": []
+        },
+        {
+          "id": "vin-AAAAA11A1AA111111-a4143ba33908",
+          "kind": "history",
+          "source": "excel",
+          "text": "Автомобиль получен с линии и поставлен на парковку 1.",
+          "author": "Импорт Excel",
+          "createdAt": "2026-11-26T08:59:32.746518659Z",
+          "attachments": []
+        },
+        {
+          "id": "vin-AAAAA11A1AA111111-h0",
+          "kind": "history",
+          "source": "system",
+          "text": "Автомобиль добавлен импортом Excel.",
+          "author": "Система",
+          "createdAt": "2026-11-26T08:59:32.746518988Z",
+          "attachments": []
+        }
+      ],
+      "updatedAt": "2026-11-26T08:59:32.746513814Z"
+    },
+    {
+      "id": "vin-AAAAA11A1AA111112",
+      "vin": "AAAAA11A1AA111112",
+      "model": "Omoda C6",
+      "option": "1.5 L turbo AAAA4A12A 113AAA  FWD",
+      "equipment": "Supreme",
+      "statusSap": "DRV",
+      "status": "НЗП",
+      "location": "НАМИ / испытания",
+      "mileage": 1000,
+      "scheduleNumber": "",
+      "archive": false,
+      "color": "#070707",
+      "colorName": "чёрный",
+      "zoneId": "z-nami",
+      "spot": "",
+      "photos": [],
+      "entries": [
+        {
+          "id": "vin-AAAAA11A1AA111112-aa630f11ac28",
+          "kind": "comment",
+          "source": "excel",
+          "text": "Была заменена крышка багажника.\nБланк проверки пройден N",
+          "author": "Импорт Excel",
+          "createdAt": "2026-11-26T08:59:32.746526803Z",
+          "attachments": []
+        },
+        {
+          "id": "vin-AAAAA11A1AA111112-7b68496d2531",
+          "kind": "history",
+          "source": "excel",
+          "text": "Авто передан  для наката пробега на Т станцию.\r\nОбкатка в 3000 км была проведена.",
+          "author": "Импорт Excel",
+          "createdAt": "2026-11-26T08:59:32.74652755Z",
+          "attachments": []
+        },
+        {
+          "id": "vin-AAAAA11A1AA111112-h0",
+          "kind": "history",
+          "source": "system",
+          "text": "Автомобиль добавлен импортом Excel.",
+          "author": "Система",
+          "createdAt": "2026-11-26T08:59:32.746527705Z",
+          "attachments": []
+        }
+      ],
+      "updatedAt": "2026-11-26T08:59:32.746526079Z"
+    },
+    {
+      "id": "vin-AAAAA11A1AA111113",
+      "vin": "AAAAA11A1AA111113",
+      "model": "Omoda C7",
+      "option": "1.5 L turbo AAAA4A13A 113AAA  AWD",
+      "equipment": "Ultimate",
+      "statusSap": "DRV",
+      "status": "НЗП",
+      "location": "НАМИ / испытания",
+      "mileage": 256,
+      "scheduleNumber": "",
+      "archive": false,
+      "color": "#aec1ff",
+      "zoneId": "z-nami",
+      "spot": "",
+      "photos": [],
+      "entries": [
+        {
+          "id": "vin-AAAAA11A1AA111113-h0",
+          "kind": "history",
+          "source": "system",
+          "text": "Автомобиль добавлен импортом Excel.",
+          "author": "Система",
+          "createdAt": "2026-11-26T08:59:32.746531224Z",
+          "attachments": []
+        }
+      ],
+      "updatedAt": "2026-11-26T08:59:32.746531108Z"
+    },
+    {
+      "id": "vin-AAAAA11A1AA111114",
+      "vin": "AAAAA11A1AA111114",
+      "model": "Omoda C8",
+      "option": "1.5 L turbo AAAA4A14A 144AAA  AWD",
+      "equipment": "FUN",
+      "statusSap": "DRV",
+      "status": "НЗП",
+      "location": "Бронницы / Испытания",
+      "mileage": 17,
+      "scheduleNumber": "",
+      "archive": false,
+      "color": "#aec1ff",
+      "zoneId": "z-bron",
+      "spot": "",
+      "photos": [],
+      "entries": [
+        {
+          "id": "vin-AAAAA11A1AA111114-h0",
+          "kind": "history",
+          "source": "system",
+          "text": "Автомобиль добавлен импортом Excel.",
+          "author": "Система",
+          "createdAt": "2026-11-26T08:59:32.746532566Z",
+          "attachments": []
+        }
+      ],
+      "updatedAt": "2026-11-26T08:59:32.746532501Z"
+    }
+  ],
+  "zones": [
+    {
+      "id": "z-kaluga",
+      "name": "Калуга / наша парковка",
+      "kind": "parking",
+      "lat": 54.5293,
+      "lon": 36.2754,
+      "city": "Калуга",
+      "capacity": 24
+    },
+    {
+      "id": "z-nami",
+      "name": "НАМИ / испытания",
+      "kind": "test",
+      "lat": 55.807,
+      "lon": 37.452,
+      "city": "Москва",
+      "capacity": 0
+    },
+    {
+      "id": "z-bron",
+      "name": "Бронницы / испытания",
+      "kind": "test",
+      "lat": 55.4204,
+      "lon": 38.2656,
+      "city": "Бронницы",
+      "capacity": 0
+    },
+    {
+      "id": "z-bel",
+      "name": "Республика Беларусь / испытания",
+      "kind": "test",
+      "lat": 53.9006,
+      "lon": 27.559,
+      "city": "Минск",
+      "capacity": 0
+    }
+  ],
+  "audit": [
+    {
+      "id": 4,
+      "ts": "2026-11-26T08:59:32.746541039Z",
+      "actor": "admin",
+      "actorRole": "ADMIN",
+      "action": "IMPORT",
+      "target": "catalog",
+      "details": "Импорт Excel: добавлено 4, обновлено 0"
+    },
+    {
+      "id": 3,
+      "ts": "2026-11-26T08:59:26.733851849Z",
+      "actor": "admin",
+      "actorRole": "ADMIN",
+      "action": "VEHICLE_DELETE",
+      "target": "AAAAA11A1AA111111",
+      "details": "Удалён автомобиль Omoda C5"
+    },
+    {
+      "id": 2,
+      "ts": "2026-11-26T08:59:08.158006152Z",
+      "actor": "admin",
+      "actorRole": "ADMIN",
+      "action": "LOGIN",
+      "target": "admin",
+      "details": "Вход в систему"
+    },
+    {
+      "id": 1,
+      "ts": "2026-11-26T08:58:48.601406973Z",
+      "actor": "system",
+      "actorRole": "ADMIN",
+      "action": "SEED",
+      "target": "admin",
+      "details": "Создан стартовый администратор admin / admin123"
+    }
+  ],
+  "nextUserId": 3,
+  "nextAudId": 5
+}
