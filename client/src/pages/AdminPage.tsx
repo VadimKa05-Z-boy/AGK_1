@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
-  Box, Paper, Typography, TextField, MenuItem, Select, FormControl, InputLabel, InputAdornment,
-  Chip, Button, Table, TableBody, TableCell, TableContainer, TableHead, TableRow,
-  Avatar, IconButton, Tooltip, Alert, Snackbar, CircularProgress,
+  Box, Paper, Typography, TextField, MenuItem, Select, FormControl, InputLabel,
+  InputAdornment, Chip, Button, Table, TableBody, TableCell, TableContainer,
+  TableHead, TableRow, Avatar, IconButton, Tooltip, Alert, Snackbar, CircularProgress,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import CheckCircleIcon from '@mui/icons-material/CheckCircle';
 import BlockIcon from '@mui/icons-material/Block';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
+import KeyIcon from '@mui/icons-material/Key';
 import { api } from '../api/client';
 import type { UserDto } from '../api/client';
 import { useAuth } from '../auth/AuthContext';
@@ -62,7 +63,17 @@ export default function AdminPage() {
     } catch (e) { setSnack({ msg: e instanceof Error ? e.message : 'Ошибка' }); }
   };
 
+  const changePassword = (u: UserDto) => {
+    const pw = prompt(`Новый пароль для ${u.name} (мин. 4 символа):`);
+    if (!pw) return;
+    if (pw.length < 4) { setSnack({ msg: 'Пароль слишком короткий' }); return; }
+    api.patchPassword(u.id, pw).then(() => {
+      setSnack({ msg: `Пароль ${u.name} изменён` });
+    }).catch(e => setSnack({ msg: e.message }));
+  };
+
   const remove = async (u: UserDto) => {
+    if (!confirm(`Удалить ${u.name}?`)) return;
     try {
       await api.deleteUser(u.id);
       setUsers(p => p.filter(x => x.id !== u.id));
@@ -167,7 +178,7 @@ export default function AdminPage() {
               <TableRow key={u.id} hover sx={{ '& td': { borderColor: 'var(--border)', color: 'var(--text)' } }}>
                 <TableCell>
                   <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                    <Avatar sx={{ width: 32, height: 32, bgcolor: u.role === 'ADMIN' ? '#7B3FF2' : '#2E6BFF', fontWeight: 800 }}>
+                    <Avatar src={u.avatar} sx={{ width: 32, height: 32, bgcolor: u.role === 'ADMIN' ? '#7B3FF2' : '#2E6BFF', fontWeight: 800 }}>
                       {u.name.charAt(0).toUpperCase()}
                     </Avatar>
                     <Typography sx={{ fontWeight: 700 }}>{u.name}{u.id === me?.id ? ' (вы)' : ''}</Typography>
@@ -198,18 +209,34 @@ export default function AdminPage() {
                 <TableCell>
                   <Box sx={{ display: 'flex', gap: 0.5 }}>
                     {u.status === 'PENDING' && (
-                      <Tooltip title="Подтвердить">
-                        <IconButton size="small" sx={{ color: '#1FA971' }}
-                          onClick={() => patch(u.id, { status: 'ACTIVE' }, `${u.name} активирован`)}>
-                          <CheckCircleIcon fontSize="small" />
+                      <>
+                        <Tooltip title="Подтвердить">
+                          <IconButton size="small" sx={{ color: '#1FA971' }}
+                            onClick={() => patch(u.id, { status: 'ACTIVE' }, `${u.name} активирован`)}>
+                            <CheckCircleIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                        <Tooltip title="Отклонить">
+                          <IconButton size="small" sx={{ color: '#FF5C5C' }}
+                            onClick={() => patch(u.id, { status: 'BLOCKED' }, `${u.name} отклонён`,
+                              () => patch(u.id, { status: 'PENDING' }, 'Отменено'))}>
+                            <BlockIcon fontSize="small" />
+                          </IconButton>
+                        </Tooltip>
+                      </>
+                    )}
+                    {u.status !== 'PENDING' && (
+                      <Tooltip title={u.status === 'BLOCKED' ? 'Разблокировать' : 'Заблокировать'}>
+                        <IconButton size="small" sx={{ color: u.status === 'BLOCKED' ? '#1FA971' : '#F5A623' }}
+                          onClick={() => patch(u.id, { status: u.status === 'BLOCKED' ? 'ACTIVE' : 'BLOCKED' }, 'Статус обновлён',
+                            () => patch(u.id, { status: u.status }, 'Отменено'))}>
+                          <BlockIcon fontSize="small" />
                         </IconButton>
                       </Tooltip>
                     )}
-                    <Tooltip title={u.status === 'BLOCKED' ? 'Разблокировать' : 'Блокировать'}>
-                      <IconButton size="small" sx={{ color: u.status === 'BLOCKED' ? '#1FA971' : '#F5A623' }}
-                        onClick={() => patch(u.id, { status: u.status === 'BLOCKED' ? 'ACTIVE' : 'BLOCKED' }, 'Статус обновлён',
-                          () => patch(u.id, { status: u.status }, 'Отменено'))}>
-                        <BlockIcon fontSize="small" />
+                    <Tooltip title="Сменить пароль">
+                      <IconButton size="small" sx={{ color: '#F5A623' }} onClick={() => changePassword(u)}>
+                        <KeyIcon fontSize="small" />
                       </IconButton>
                     </Tooltip>
                     <Tooltip title="Удалить">

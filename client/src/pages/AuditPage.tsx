@@ -1,12 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
   Box, Paper, Typography, TextField, MenuItem, Select, FormControl, InputLabel,
-  InputAdornment, Chip, Avatar, Button, CircularProgress, Alert,
+  InputAdornment, Chip, Avatar, Button, CircularProgress, Alert, Snackbar,
 } from '@mui/material';
 import SearchIcon from '@mui/icons-material/Search';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import OpenInNewIcon from '@mui/icons-material/OpenInNew';
 import { api } from '../api/client';
-import type { AuditEvent, UserDto } from '../api/client';
+import type { AuditEvent, UserDto, VehicleDto } from '../api/client';
+import { useAuth } from '../auth/AuthContext';
 
 const AM: Record<string, { label: string; color: string }> = {
   REGISTER: { label: 'Регистрация', color: '#F5A623' },
@@ -23,22 +26,29 @@ const AM: Record<string, { label: string; color: string }> = {
   MOVE: { label: 'Перемещение', color: '#7B3FF2' },
   PROFILE: { label: 'Профиль', color: '#8A94A6' },
   SEED: { label: 'Инициализация', color: '#8A94A6' },
+  PASSWORD_CHANGE: { label: 'Смена пароля', color: '#F5A623' },
+  NAME_CHANGE: { label: 'Смена имени', color: '#8A94A6' },
 };
-const lbl = { color: 'var(--text-2)' };
+const VEHICLE_ACTIONS = ['VEHICLE_EDIT', 'VEHICLE_DELETE', 'ENTRY_ADD', 'ENTRY_DELETE', 'MOVE', 'IMPORT'];
+const USER_ACTIONS = ['REGISTER', 'ROLE_CHANGE', 'STATUS_CHANGE', 'USER_DELETE', 'PROFILE', 'PASSWORD_CHANGE', 'NAME_CHANGE'];
 
 export default function AuditPage() {
+  const nav = useNavigate();
+  const { user } = useAuth();
   const [events, setEvents] = useState<AuditEvent[]>([]);
   const [online, setOnline] = useState<UserDto[]>([]);
+  const [vehicles, setVehicles] = useState<VehicleDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [err, setErr] = useState<string | null>(null);
+  const [info, setInfo] = useState<string | null>(null);
   const [q, setQ] = useState('');
   const [af, setAf] = useState('all');
   const [sort, setSort] = useState('new');
 
   const load = async () => {
     try {
-      const [e, o] = await Promise.all([api.audit(), api.online()]);
-      setEvents(e); setOnline(o); setErr(null);
+      const [e, o, v] = await Promise.all([api.audit(), api.online(), api.vehicles()]);
+      setEvents(e); setOnline(o); setVehicles(v); setErr(null);
     } catch (ex) { setErr(ex instanceof Error ? ex.message : 'Ошибка'); }
     finally { setLoading(false); }
   };
@@ -65,6 +75,24 @@ export default function AuditPage() {
     return [...m.entries()];
   }, [filtered]);
 
+  const canOpen = (e: AuditEvent) =>
+    VEHICLE_ACTIONS.includes(e.action) || (USER_ACTIONS.includes(e.action) && user?.role === 'ADMIN');
+
+  const openEvent = (e: AuditEvent) => {
+    if (VEHICLE_ACTIONS.includes(e.action)) {
+      if (e.target && e.target !== 'catalog') {
+        const v = vehicles.find(x => x.vin === e.target || x.id === e.target);
+        if (v) { nav('/catalog/' + v.id); return; }
+        setInfo('Автомобиль ' + e.target + ' уже удалён из каталога');
+      }
+      nav('/catalog'); return;
+    }
+    if (USER_ACTIONS.includes(e.action)) {
+      if (user?.role === 'ADMIN') { nav('/admin'); return; }
+      setInfo('Управление пользователями доступно только администратору');
+    }
+  };
+
   return (
     <Box>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3, flexWrap: 'wrap', gap: 2 }}>
@@ -85,7 +113,7 @@ export default function AuditPage() {
             <Typography sx={{ color: 'var(--text-3)', fontSize: '0.85rem' }}>Никого нет в сети</Typography>
           ) : online.map(u => (
             <Chip key={u.id}
-              avatar={<Avatar sx={{ bgcolor: u.role === 'ADMIN' ? '#7B3FF2' : '#2E6BFF' }}>{u.name.charAt(0).toUpperCase()}</Avatar>}
+              avatar={<Avatar src={u.avatar} sx={{ bgcolor: u.role === 'ADMIN' ? '#7B3FF2' : '#2E6BFF' }}>{u.name.charAt(0).toUpperCase()}</Avatar>}
               label={`${u.name} · ${u.role === 'ADMIN' ? 'админ' : 'работник'}`}
               sx={{ bgcolor: 'rgba(31,169,113,0.12)', color: 'var(--text)', fontWeight: 700, border: '1px solid rgba(31,169,113,0.35)' }} />
           ))}
@@ -102,20 +130,18 @@ export default function AuditPage() {
           sx={{ flex: 1, minWidth: 220, '& .MuiInputBase-root': { color: 'var(--text)' } }}
           InputProps={{
             startAdornment: (
-              <InputAdornment position="start">
-                <SearchIcon sx={{ color: 'var(--text-3)' }} fontSize="small" />
-              </InputAdornment>
+              <InputAdornment position="start"><SearchIcon sx={{ color: 'var(--text-3)' }} fontSize="small" /></InputAdornment>
             ),
           }} />
         <FormControl size="small" sx={{ minWidth: 190 }}>
-          <InputLabel sx={lbl}>Действие</InputLabel>
+          <InputLabel sx={{ color: 'var(--text-2)' }}>Действие</InputLabel>
           <Select value={af} label="Действие" onChange={e => setAf(e.target.value)} sx={{ color: 'var(--text)' }}>
             <MenuItem value="all">Все действия</MenuItem>
             {Object.entries(AM).map(([k, v]) => <MenuItem key={k} value={k}>{v.label}</MenuItem>)}
           </Select>
         </FormControl>
         <FormControl size="small" sx={{ minWidth: 150 }}>
-          <InputLabel sx={lbl}>Порядок</InputLabel>
+          <InputLabel sx={{ color: 'var(--text-2)' }}>Порядок</InputLabel>
           <Select value={sort} label="Порядок" onChange={e => setSort(e.target.value)} sx={{ color: 'var(--text)' }}>
             <MenuItem value="new">Сначала новые</MenuItem>
             <MenuItem value="old">Сначала старые</MenuItem>
@@ -137,12 +163,15 @@ export default function AuditPage() {
           <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
             {evs.map(e => {
               const m = AM[e.action] ?? { label: e.action, color: '#8A94A6' };
+              const open = canOpen(e);
               return (
-                <Paper key={e.id} elevation={0} sx={{
+                <Paper key={e.id} elevation={0} onClick={() => open && openEvent(e)} sx={{
                   p: 1.5, borderRadius: 2, bgcolor: 'var(--panel)',
                   border: '1px solid var(--border)', borderLeft: `4px solid ${m.color}`,
                   display: 'flex', gap: 1.5, alignItems: 'flex-start',
-                  transition: 'transform .15s', '&:hover': { transform: 'translateX(4px)' },
+                  cursor: open ? 'pointer' : 'default',
+                  transition: 'transform .15s, box-shadow .15s',
+                  '&:hover': open ? { transform: 'translateX(4px)', boxShadow: '0 4px 16px rgba(46,107,255,0.15)' } : {},
                 }}>
                   <Box sx={{ flex: 1, minWidth: 0 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, flexWrap: 'wrap' }}>
@@ -152,6 +181,8 @@ export default function AuditPage() {
                       <Chip size="small" label={m.label}
                         sx={{ height: 20, fontSize: '0.7rem', fontWeight: 700, bgcolor: m.color + '22', color: m.color }} />
                       {e.target && <Typography sx={{ color: 'var(--text-3)', fontSize: '0.78rem' }}>→ {e.target}</Typography>}
+                      {open && <Chip size="small" icon={<OpenInNewIcon sx={{ fontSize: 12, color: 'var(--link) !important' }} />} label="открыть"
+                        sx={{ height: 20, fontSize: '0.68rem', bgcolor: 'var(--accent-soft)', color: 'var(--link)' }} />}
                     </Box>
                     {e.details && <Typography sx={{ color: 'var(--text-2)', fontSize: '0.83rem', mt: 0.5 }}>{e.details}</Typography>}
                   </Box>
@@ -164,6 +195,11 @@ export default function AuditPage() {
           </Box>
         </Box>
       ))}
+
+      <Snackbar open={!!info} autoHideDuration={3000} onClose={() => setInfo(null)}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}>
+        <Alert severity="info" variant="filled" onClose={() => setInfo(null)}>{info}</Alert>
+      </Snackbar>
     </Box>
   );
 }

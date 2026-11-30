@@ -2,6 +2,7 @@ export interface UserDto {
   id: number; name: string; role: 'ADMIN' | 'WORKER';
   status: 'PENDING' | 'ACTIVE' | 'BLOCKED';
   createdAt: string; lastSeen: string | null; online: boolean;
+  avatar?: string;
 }
 export interface Att { id: string; kind: 'image' | 'file'; name: string; url: string; size?: number }
 export interface EntryDto {
@@ -62,7 +63,12 @@ export const api = {
   users: () => req<UserDto[]>('/api/admin/users'),
   patchUser: (id: number, p: { role?: string; status?: string }) =>
     req<UserDto>('/api/admin/users/' + id, 'PATCH', p),
+  patchPassword: (id: number, password: string) =>
+    req<{ ok: boolean }>('/api/admin/users/' + id + '/password', 'PATCH', { password }),
   deleteUser: (id: number) => req<{ ok: boolean }>('/api/admin/users/' + id, 'DELETE'),
+  profile: () => req<any>('/api/profile'),
+  patchProfile: (p: { name?: string; password?: string; avatar?: string }) =>
+    req<any>('/api/profile', 'PATCH', p),
   audit: () => req<AuditEvent[]>('/api/audit'),
   zones: () => req<ZoneDto[]>('/api/zones'),
   vehicles: () => req<VehicleDto[]>('/api/vehicles'),
